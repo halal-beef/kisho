@@ -22,7 +22,7 @@ int dmc_training_cache_needs_update(uint32_t training_frequency_mhz)
 {
 	volatile uint8_t *cache = (void *)DMC_TRAINING_CACHE_BASE;
 	volatile uint32_t *metadata = (void *)DMC_TRAINING_METADATA_BASE;
-	volatile uint8_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint8_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t required = 0;
 	uint32_t lot_id;
 	uint32_t lot_xy;

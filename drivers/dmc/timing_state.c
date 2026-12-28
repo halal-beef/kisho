@@ -12,8 +12,8 @@ int dmc_load_timing_state(const ect_image_view_t *ect, uint64_t key, ect_timing_
 	ect_section_t section;
 	ect_newtime_block_t block;
 	ect_header_t header;
-	dmc_retained_timing_module_t *modules = (void *)(DMC_CONTEXT_BASE + DMC_TIMING_MODULE_OFFSET);
-	uint8_t *context = (void *)DMC_CONTEXT_BASE;
+	dmc_retained_timing_module_t *modules = (void *)(uintptr_t)(DMC_CONTEXT_BASE + DMC_TIMING_MODULE_OFFSET);
+	uint8_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t sizes[ECT_MAX_TIMING_MODULES];
 	uint32_t cursor;
 	uint32_t index;

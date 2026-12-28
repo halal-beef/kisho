@@ -27,7 +27,7 @@ int acpm_init_mailbox(void)
 	if (channel_offset == 0 || channel_offset >= ACPM_PARAMETER_WINDOW)
 		return -1;
 
-	channels = (volatile acpm_ipc_channel_t *)(APM_SRAM_BASE + channel_offset);
+	channels = (volatile acpm_ipc_channel_t *)(uintptr_t)(APM_SRAM_BASE + channel_offset);
 	channel = &channels[ACPM_CHANNEL_ID];
 
 	if (channel->ch.rx_base == 0 || channel->ch.tx_base == 0 || channel->ch.q_len == 0 || channel->ch.q_elem_size == 0)

@@ -38,12 +38,12 @@ static dmc_dram_info_t g_dmc_dram_info;
 
 static volatile uint8_t *dmc_phy_training_record(uint32_t channel)
 {
-	return (volatile uint8_t *)(DMC_PHY_TRAINING_BASE + (uintptr_t)channel * DMC_PHY_TRAINING_SIZE);
+	return (volatile uint8_t *)(uintptr_t)(DMC_PHY_TRAINING_BASE + (uintptr_t)channel * DMC_PHY_TRAINING_SIZE);
 }
 
 static uint32_t dmc_training_crc(void)
 {
-	volatile const uint8_t *data = (volatile const uint8_t *)DMC_PHY_TRAINING_BASE;
+	volatile const uint8_t *data = (volatile const uint8_t *)(uintptr_t)DMC_PHY_TRAINING_BASE;
 	uint32_t crc = 0;
 	uint32_t index;
 
@@ -59,7 +59,7 @@ static uint32_t dmc_training_crc(void)
 
 static int dmc_training_data_is_valid(uint32_t reset_status)
 {
-	volatile uint32_t *saved_crc = (volatile uint32_t *)(DMC_CONTEXT_BASE + DMC_CONTEXT_CRC_OFFSET);
+	volatile uint32_t *saved_crc = (volatile uint32_t *)(uintptr_t)(DMC_CONTEXT_BASE + DMC_CONTEXT_CRC_OFFSET);
 
 	return ((reset_status & 0x10000) == 0 && readl(PMU_BASE + 0x09b8) == DMC_PHY_TRAINING_MARKER && *saved_crc == dmc_training_crc());
 }
@@ -78,9 +78,9 @@ static void dmc_init_training_data(uint32_t reset_status)
 		return;
 	}
 
-	memset((void *)DMC_CONTEXT_BASE, 0, 44);
-	memset((void *)(DMC_CONTEXT_BASE + 0x30), 0, 32);
-	memset((void *)(DMC_CONTEXT_BASE + 0x58), 0, 7080);
+	memset((void *)(uintptr_t)DMC_CONTEXT_BASE, 0, 44);
+	memset((void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x30), 0, 32);
+	memset((void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x58), 0, 7080);
 
 	for (channel = 0; channel < DMC_PHY_TRAINING_COUNT; ++channel) {
 		volatile uint8_t *record = dmc_phy_training_record(channel);
@@ -122,7 +122,7 @@ const dmc_timing_selection_t *dmc_timing_selection(void)
 
 static void dmc_store_identifiers(void)
 {
-	volatile uint8_t *lot = (volatile uint8_t *)(DMC_CONTEXT_BASE + DMC_CONTEXT_LOT_OFFSET);
+	volatile uint8_t *lot = (volatile uint8_t *)(uintptr_t)(DMC_CONTEXT_BASE + DMC_CONTEXT_LOT_OFFSET);
 	uint32_t unique_id;
 	uint32_t reversed = 0;
 	uint32_t index;
@@ -151,7 +151,7 @@ static void dmc_store_identifiers(void)
 
 int dmc_soc_preset(void)
 {
-	volatile uint32_t *timing_set = (volatile uint32_t *)(DMC_CONTEXT_BASE + 0x90);
+	volatile uint32_t *timing_set = (volatile uint32_t *)(uintptr_t)(DMC_CONTEXT_BASE + 0x90);
 	uint32_t bus0;
 
 	uart_init(26000000, 115200);
@@ -226,7 +226,7 @@ static dmc_status_t dmc_probe_dram(dmc_boot_result_t *result, uint64_t config_ke
 	writel(6, DMC_CONTEXT_BASE + 0x48);
 	dmc_set_phase(DMC_PHASE_MRW_PROBE);
 	probe = dmc_dram_examine_mrw(g_dmc_context.dram_mrw_probe);
-	memcpy((void *)(DMC_CONTEXT_BASE + 0x180), g_dmc_context.dram_mrw_probe, sizeof(g_dmc_context.dram_mrw_probe));
+	memcpy((void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x180), g_dmc_context.dram_mrw_probe, sizeof(g_dmc_context.dram_mrw_probe));
 
 	if (probe != 0)
 		dmc_error_halt(2, &g_dmc_diagnostics);

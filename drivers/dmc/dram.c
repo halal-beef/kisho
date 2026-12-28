@@ -301,7 +301,7 @@ static int dram_verify_info(uint32_t rank_mask, uint32_t *mismatch_bitmap, uint3
 			records[channel][rank_index] = dram_read_verification_record(channel, rank_index + 1);
 
 			if (retained != 0) {
-				volatile uint8_t *record = (void *)(DMC_CONTEXT_BASE + 0x100 + channel * 16 + rank_index * 8);
+				volatile uint8_t *record = (void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x100 + channel * 16 + rank_index * 8);
 				uint64_t value = records[channel][rank_index];
 				uint32_t byte;
 

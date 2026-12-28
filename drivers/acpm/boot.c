@@ -65,7 +65,7 @@ int acpm_enable(const ect_image_view_t *ect, int is_evt1)
 	if (acpm_asv_read_fuses(&fuses) != 0)
 		return -1;
 
-	parameter_arena = (uint8_t *)(APM_SRAM_BASE + parameter_offset);
+	parameter_arena = (uint8_t *)(uintptr_t)(APM_SRAM_BASE + parameter_offset);
 	if (acpm_fvmap_init(&builder, parameter_arena, ACPM_PARAMETER_SIZE) != 0)
 		return -1;
 

@@ -292,8 +292,8 @@ static void bulk_log(dmc_diagnostics_t *diagnostics)
 	uint32_t channels = 0;
 	uint32_t selector;
 	char buffer[9];
-	volatile uint32_t *markers = (void *)(DMC_CONTEXT_BASE + 0xd0);
-	volatile uint32_t *error = (void *)(DMC_CONTEXT_BASE + 0x24);
+	volatile uint32_t *markers = (void *)(uintptr_t)(DMC_CONTEXT_BASE + 0xd0);
+	volatile uint32_t *error = (void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x24);
 
 	diagnostics->usb_used = 0;
 
@@ -333,7 +333,7 @@ static void bulk_log(dmc_diagnostics_t *diagnostics)
 
 void dmc_error_halt(uint32_t error_code, dmc_diagnostics_t *diagnostics)
 {
-	volatile uint32_t *error = (void *)(DMC_CONTEXT_BASE + 0x24);
+	volatile uint32_t *error = (void *)(uintptr_t)(DMC_CONTEXT_BASE + 0x24);
 
 	if (diagnostics->uart_available != 0) {
 		print_training_log(diagnostics->log);

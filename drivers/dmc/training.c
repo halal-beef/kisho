@@ -214,7 +214,7 @@ static int training_vref_slot(const dmc_training_config_t *config, uint32_t type
 
 int dmc_training_restore_cached(const dmc_training_config_t *config, uint32_t from_sram)
 {
-	volatile uint8_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint8_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t channel;
 	int slot;
 
@@ -228,7 +228,7 @@ int dmc_training_restore_cached(const dmc_training_config_t *config, uint32_t fr
 
 	writel(from_sram == 0 ? 1 : 0, context + 0x40);
 
-	if (dmc_phy_restore_training(4, 2, config->boot_level, (void *)DMC_PHY_TRAINING_BASE, config->policy, config->phy, readl(context + 0x98)) != 0)
+	if (dmc_phy_restore_training(4, 2, config->boot_level, (void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, config->phy, readl(context + 0x98)) != 0)
 		return -1;
 
 	clock_top_dmc_pll_set(1);
@@ -241,7 +241,7 @@ int dmc_training_restore_cached(const dmc_training_config_t *config, uint32_t fr
 
 		if (slot >= 0)
 			for (channel = 0; channel < 4; ++channel) {
-				const uint8_t *record = (const void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 +
+				const uint8_t *record = (const void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 +
 								       (uint32_t)slot * 0x30);
 				uint32_t rank;
 
@@ -260,7 +260,7 @@ int dmc_training_restore_cached(const dmc_training_config_t *config, uint32_t fr
 
 		if (slot >= 0)
 			for (channel = 0; channel < 4; ++channel) {
-				const uint8_t *record = (const void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 +
+				const uint8_t *record = (const void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 +
 								       (uint32_t)slot * 0x30);
 				uintptr_t base = DMC_PHY_CH0_BASE + channel * 0x100000;
 				uint32_t vref = record[0x18];
@@ -308,7 +308,7 @@ int dmc_training_get_vref_info(const dmc_training_config_t *config)
 				return -1;
 
 			for (existing = 0; existing <= count; ++existing) {
-				volatile uint32_t *stored = (void *)(DMC_PHY_TRAINING_BASE + 0x7f0 + existing * 0x30);
+				volatile uint32_t *stored = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + 0x7f0 + existing * 0x30);
 
 				if ((*stored & mask) == (key & mask))
 					found = 1;
@@ -322,7 +322,7 @@ int dmc_training_get_vref_info(const dmc_training_config_t *config)
 
 			for (channel = 0; channel < 4; ++channel) {
 				volatile uint32_t *record =
-					(void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 + count * 0x30);
+					(void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 + count * 0x30);
 
 				record[0] = (policy & 0xf0) == 0x30 ? 0 : 1;
 				record[1] = level;
@@ -383,7 +383,7 @@ int64_t dmc_training_run_read_pattern(const dmc_training_config_t *config, uint3
 	if (config == 0 || config->selection == 0 || config->diagnostics == 0 || config->diagnostics->log == 0 || channel >= 4 || rank > 2 || timing_set > 1 || ect_timing_entry_read32(config->selection->phy_timing, config->selection->ect_level, 0, &control) != 0)
 		return -1;
 
-	retained_pattern = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x8d0);
+	retained_pattern = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x8d0);
 	memcpy(retained_pattern, pattern, sizeof(pattern));
 
 	if (dmc_phy_set_read_training_pattern(channel, retained_pattern, retained_pattern + 2) != 0)
@@ -462,7 +462,7 @@ int64_t dmc_training_run_write_pattern(const dmc_training_config_t *config, uint
 	if (config == 0 || channel >= 4)
 		return -1;
 
-	retained_pattern = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x8d4);
+	retained_pattern = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x8d4);
 	memcpy(retained_pattern, pattern, sizeof(pattern));
 
 	if (dmc_phy_set_write_training_pattern(channel, retained_pattern, retained_pattern + 16) != 0)
@@ -516,7 +516,7 @@ static void *training_partition(const dmc_training_config_t *config, const char 
 int dmc_training_store_data(const dmc_training_config_t *config, const char *name, const void *data, uint32_t size)
 {
 	uint8_t *header = (void *)DMC_TRAINING_CACHE_BASE;
-	uint8_t *context = (void *)DMC_CONTEXT_BASE;
+	uint8_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 
 	if (config == 0 || config->policy == 0 || config->selection == 0 || name == 0 || data == 0)
 		return -1;
@@ -551,7 +551,7 @@ int dmc_training_store_data(const dmc_training_config_t *config, const char *nam
 static int training_apply_intersection(const dmc_training_config_t *config, uint32_t channel, uint32_t rank, const uint8_t *intersection, uint32_t type)
 {
 	uintptr_t base = DMC_PHY_CH0_BASE + channel * 0x100000;
-	uint8_t *training = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+	uint8_t *training = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 	uint8_t *read_data = training + (type == 0 ? 0x2c + rank * 0x50 : 0xcc + rank * 0x64);
 	uint32_t left_offset = type == 0 ? 0x24 : 0x28;
 	uint32_t sample;
@@ -581,10 +581,10 @@ static int training_apply_intersection(const dmc_training_config_t *config, uint
 	value = readl(base + 0x10);
 	writel(value | (type == 0 ? 0x100 : 0x200), base + 0x10);
 
-	if (type == 0 && dmc_phy_restore_read_code(channel, rank, config->max_level, training, (const void *)DMC_PHY_TRAINING_BASE, config->policy, readl(DMC_CONTEXT_BASE + 0x98)) != 0)
+	if (type == 0 && dmc_phy_restore_read_code(channel, rank, config->max_level, training, (const void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, readl(DMC_CONTEXT_BASE + 0x98)) != 0)
 		return -1;
 
-	if (type == 1 && dmc_phy_restore_write_code(channel, rank, config->max_level, training, (const void *)DMC_PHY_TRAINING_BASE, config->policy, readl(DMC_CONTEXT_BASE + 0x98)) != 0)
+	if (type == 1 && dmc_phy_restore_write_code(channel, rank, config->max_level, training, (const void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, readl(DMC_CONTEXT_BASE + 0x98)) != 0)
 		return -1;
 
 	value = readl(base + 0x10);
@@ -595,7 +595,7 @@ static int training_apply_intersection(const dmc_training_config_t *config, uint
 
 static int training_point(const dmc_training_config_t *config, uint32_t channel, uint32_t rank, uint32_t step, uint8_t *sweep_data, uint32_t type, uint32_t status_mode)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint8_t pattern_run[0x6c];
 	uint8_t intersection[0x6c];
 	int64_t status;
@@ -609,7 +609,7 @@ static int training_point(const dmc_training_config_t *config, uint32_t channel,
 		status = dmc_training_run_read_pattern(config, channel, rank, context[0x48 / 4], context[0x90 / 4], status_mode);
 
 	if (status == 0) {
-		uint8_t *training_data = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+		uint8_t *training_data = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 
 		if (type == 0)
 			dmc_phy_capture_read_deskew(channel, rank, pattern_run, training_data, config->policy, config->phy);
@@ -646,7 +646,7 @@ static int training_option(const dmc_training_config_t *config, uint32_t type, u
 
 static int training_record(const dmc_training_config_t *config, uint32_t record_index, uint32_t type)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint8_t sweep_data[0x407e];
 	char name[16] = "vref_soc_lv";
 	uint32_t level;
@@ -672,7 +672,7 @@ static int training_record(const dmc_training_config_t *config, uint32_t record_
 
 	for (channel = 0; channel < 4; ++channel) {
 		uint32_t rank;
-		uint8_t *record = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 + record_index * 0x30);
+		uint8_t *record = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE + 0x7e0 + record_index * 0x30);
 		dmc_vref_rank_result_t *results = (void *)(record + 0x18);
 
 		for (rank = 0; rank < rank_count; ++rank) {
@@ -747,8 +747,8 @@ static int training_apply_dca(const dmc_training_config_t *config, uint32_t type
 
 static int training_advanced(const dmc_training_config_t *config, uint32_t max_level, uint32_t type)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
-	volatile uint8_t *records = (void *)(DMC_PHY_TRAINING_BASE + 0x7e0);
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
+	volatile uint8_t *records = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + 0x7e0);
 	uint32_t record_index;
 	uint32_t saved_fsbst;
 
@@ -794,7 +794,7 @@ int dmc_training_start_advanced_write(const dmc_training_config_t *config, uint3
 
 __attribute__((noinline)) int dmc_training_save_base(const dmc_training_config_t *config)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 
 	if (config->policy->enable_dca_trn != 0 && (dmc_dram_lookup_mr(config->selection, 0x12) & 8) != 0) {
 		++context[0x48 / 4];
@@ -809,10 +809,10 @@ __attribute__((noinline)) int dmc_training_save_base(const dmc_training_config_t
 	dmc_phy_set_offset(4, 2, 2, 0);
 	dmc_phy_dll_resync(4);
 
-	if (dmc_phy_save_training(4, 2, 0x1f, 15, config->max_level, (void *)DMC_PHY_TRAINING_BASE, config->policy, config->phy) != 0)
+	if (dmc_phy_save_training(4, 2, 0x1f, 15, config->max_level, (void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, config->phy) != 0)
 		return -1;
 
-	return dmc_phy_restore_training(4, 2, config->max_level, (void *)DMC_PHY_TRAINING_BASE, config->policy, config->phy, context[0x98 / 4]);
+	return dmc_phy_restore_training(4, 2, config->max_level, (void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, config->phy, context[0x98 / 4]);
 }
 
 static void training_frequency_error(const dmc_training_config_t *config, int64_t status, uint32_t error)
@@ -826,7 +826,7 @@ static void training_frequency_error(const dmc_training_config_t *config, int64_
 __attribute__((noinline)) int dmc_training_all_level_read(const dmc_training_config_t *config)
 {
 	uint8_t backup[0x280];
-	uint8_t *training_base = (void *)DMC_PHY_TRAINING_BASE;
+	uint8_t *training_base = (void *)(uintptr_t)DMC_PHY_TRAINING_BASE;
 	uint32_t saved_disable;
 	uint32_t channel;
 	uint32_t level;
@@ -883,8 +883,8 @@ __attribute__((noinline)) int dmc_training_all_level_read(const dmc_training_con
 __attribute__((noinline)) int dmc_training_all_level_write(const dmc_training_config_t *config)
 {
 	uint8_t backup[0x320];
-	uint8_t *training_base = (void *)DMC_PHY_TRAINING_BASE;
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	uint8_t *training_base = (void *)(uintptr_t)DMC_PHY_TRAINING_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t saved_disable;
 	uint32_t channel;
 	uint32_t level;
@@ -981,7 +981,7 @@ __attribute__((noinline)) int dmc_training_all_level_prbs(const dmc_training_con
 		ranks = 1;
 
 	for (channel = 0; channel < 4; ++channel) {
-		uint8_t *training = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+		uint8_t *training = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 		uint32_t rank;
 
 		for (rank = 0; rank < ranks; ++rank) {
@@ -1005,7 +1005,7 @@ __attribute__((noinline)) int dmc_training_all_level_prbs(const dmc_training_con
 
 int dmc_training_all_levels(const dmc_training_config_t *config)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 
 	if (config->policy->enable_all_lv_read_trn != 0) {
 		++context[0x48 / 4];
@@ -1031,8 +1031,8 @@ __attribute__((noinline)) int dmc_training_wck2dqi(const dmc_training_config_t *
 {
 	uint8_t backup[0x320];
 	uint8_t low_voltage[0x320];
-	uint8_t *training_base = (void *)DMC_PHY_TRAINING_BASE;
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	uint8_t *training_base = (void *)(uintptr_t)DMC_PHY_TRAINING_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t cycle_disable = context[0x98 / 4];
 	uint32_t channel;
 	uint32_t ranks;
@@ -1094,7 +1094,7 @@ __attribute__((noinline)) int dmc_training_wck2dqi(const dmc_training_config_t *
 
 __attribute__((noinline)) int dmc_training_finish(const dmc_training_config_t *config)
 {
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 
 	++context[0x48 / 4];
 
@@ -1104,7 +1104,7 @@ __attribute__((noinline)) int dmc_training_finish(const dmc_training_config_t *c
 	if (config->policy->enable_wck2dqi_trn != 0 && dmc_training_wck2dqi(config) != 0)
 		return -1;
 
-	return dmc_phy_restore_training(4, 2, config->max_level, (void *)DMC_PHY_TRAINING_BASE, config->policy, config->phy, context[0x98 / 4]);
+	return dmc_phy_restore_training(4, 2, config->max_level, (void *)(uintptr_t)DMC_PHY_TRAINING_BASE, config->policy, config->phy, context[0x98 / 4]);
 }
 
 int dmc_phy_enable_training(uint32_t channel, const dmc_phy_timing_t *boot)

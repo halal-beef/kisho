@@ -97,7 +97,7 @@ int dmc_low_frequency_init(const dmc_timing_selection_t *selection, dmc_phy_conf
 		return -1;
 
 	for (channel = 0; channel < 4; ++channel) {
-		uint8_t *record = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+		uint8_t *record = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 
 		if (dmc_phy_preset(channel, 1, phy) != 0)
 			return -1;

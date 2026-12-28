@@ -78,7 +78,7 @@ int dmc_apply_voltage_margin(const dmc_timing_selection_t *selection, uint32_t m
 	const uint32_t *margins;
 	const fvmap_header_t *header = fvmap;
 	volatile uint32_t *voltages;
-	volatile uint32_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint32_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t override_magic;
 	uint32_t override_voltage;
 	uint32_t override_level;

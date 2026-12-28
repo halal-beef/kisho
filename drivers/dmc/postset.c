@@ -25,7 +25,7 @@ uint32_t dmc_training_checksum(const volatile void *data, uint32_t size)
 
 int dmc_soc_postset(const dmc_training_config_t *config, uint64_t dram_size)
 {
-	volatile uint8_t *context = (void *)DMC_CONTEXT_BASE;
+	volatile uint8_t *context = (void *)(uintptr_t)DMC_CONTEXT_BASE;
 	uint32_t ecc_control;
 	uint32_t ecc = 0;
 	uint32_t bit;
@@ -57,7 +57,7 @@ int dmc_soc_postset(const dmc_training_config_t *config, uint64_t dram_size)
 
 	dmc_mc_command_mode_write(4, config->selection->rank_mask, 16, (mr16 & 0xb0) | bank | (bank << 2));
 
-	writel(dmc_training_checksum((const volatile void *)DMC_PHY_TRAINING_BASE, DMC_PHY_TRAINING_TOTAL_SIZE), context + DMC_CONTEXT_CRC_OFFSET);
+	writel(dmc_training_checksum((const volatile void *)(uintptr_t)DMC_PHY_TRAINING_BASE, DMC_PHY_TRAINING_TOTAL_SIZE), context + DMC_CONTEXT_CRC_OFFSET);
 	*(volatile float *)(context + 0x30) = (float)((double)dram_size * 0x1p-10 * 0x1p-10 * 0x1p-10);
 
 	return 0;
@@ -95,7 +95,7 @@ int dmc_training_load_result(const dmc_training_config_t *config)
 			return -1;
 		}
 
-		memcpy((void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE), (const void *)(uintptr_t)readl(partition + 0x10), readl(partition + 0x14));
+		memcpy((void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE), (const void *)(uintptr_t)readl(partition + 0x10), readl(partition + 0x14));
 	}
 
 	return 0;
@@ -107,7 +107,7 @@ int dmc_training_save_result(const dmc_training_config_t *config)
 	uint32_t channel;
 
 	for (channel = 0; channel < 4; ++channel)
-		if (dmc_training_store_data(config, names[channel], (const void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE), DMC_PHY_TRAINING_SIZE) != 0)
+		if (dmc_training_store_data(config, names[channel], (const void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE), DMC_PHY_TRAINING_SIZE) != 0)
 			return -1;
 
 	writel(0xac8338a9, DMC_TRAINING_METADATA_BASE);

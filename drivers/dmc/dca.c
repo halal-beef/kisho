@@ -118,7 +118,7 @@ int dmc_training_apply_dca_all(const dmc_training_config_t *config)
 	uint32_t ranks = config->selection->rank_mask == 3 ? 2 : 1;
 
 	for (channel = 0; channel < 4; ++channel) {
-		const uint8_t *training = (const void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+		const uint8_t *training = (const void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 		uint32_t rank;
 
 		for (rank = 0; rank < ranks; ++rank) {
@@ -176,7 +176,7 @@ int dmc_training_dca(const dmc_training_config_t *config)
 
 		for (rank = 0; rank < ranks; ++rank) {
 			volatile uint8_t *result = scratch + channel * 0x11a + rank * 0x8d;
-			uint8_t *training = (void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
+			uint8_t *training = (void *)(uintptr_t)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE);
 			uint32_t index;
 
 			writel(rank, scratch + 0x480);
