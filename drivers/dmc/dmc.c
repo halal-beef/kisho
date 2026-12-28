@@ -431,9 +431,10 @@ dmc_status_t dmc_initialize(dmc_boot_result_t *result)
 	writel(readl(DMC_CONTEXT_BASE + 0x48) + 1, DMC_CONTEXT_BASE + 0x48);
 
 	if (dmc_boot_device_index() == 4)
+	{
 		smc_call(0x82000301, (uintptr_t)"BL2 Pass", 8, 0, 0);
-
-	dmc_usb_dram_report(&g_dmc_diagnostics, &g_dmc_dram_info, result->dram_size);
+		dmc_usb_dram_report(&g_dmc_diagnostics, &g_dmc_dram_info, result->dram_size);
+	}
 
 	uart_puts("\nDMC Done \n\n");
 	dmc_set_phase(DMC_PHASE_COMPLETE);
