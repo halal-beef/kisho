@@ -46,5 +46,11 @@ SECTIONS
     }
 
     __image_end = .;
-    /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.interp) *(.dynamic) }
+    /DISCARD/ : {
+        *(.comment)
+        *(.note*)
+        *(.eh_frame*)
+        *(.interp)
+        *(.dynamic)
+    }
 }
