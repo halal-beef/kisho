@@ -414,7 +414,7 @@ static int restore_read_code(uint32_t channel, uint32_t rank, uint32_t level, ui
 	}
 
 	for (lane = 0; lane < 9; ++lane) {
-		uint32_t left = readl(source + 0x24 + lane * 4);
+		uint32_t left = read_le32(source + 0x24 + lane * 4);
 		uint32_t first = (uint32_t)(offset0 + readw(source + lane * 4));
 		uint32_t second = (uint32_t)(offset1 + readw(source + lane * 4 + 2));
 
@@ -422,7 +422,7 @@ static int restore_read_code(uint32_t channel, uint32_t rank, uint32_t level, ui
 		writel(first | (second << 16), base + offsets[rank][lane]);
 	}
 
-	writel(readl(source + 0x4c), base + offsets[rank][18]);
+	writel(read_le32(source + 0x4c), base + offsets[rank][18]);
 	prbs0 = (int16_t)readw(training_data + 0x7c4 + rank * 4);
 	prbs1 = (int16_t)readw(training_data + 0x7c6 + rank * 4);
 
