@@ -15,7 +15,6 @@
 #define SMC_REG_ID_SFR_W(addr) (SMC_REG_CLASS_SFR_W | ((addr) >> 2))
 
 /* Test binary types */
-#define TEST_BIN_ECT 0
 #define TEST_BIN_ACPM 1
 
 /* Test binary load options */

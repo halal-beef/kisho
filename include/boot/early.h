@@ -8,7 +8,7 @@ typedef enum {
 	STAGE_WARM_CMU,
 	STAGE_COLD_POWER,
 	STAGE_PMIC,
-	STAGE_ECT_SELECT
+	STAGE_ECT_INIT
 } early_stage_t;
 
 typedef enum {

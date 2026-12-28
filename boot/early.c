@@ -27,7 +27,7 @@ early_result_t boot_prepare_early_platform(void)
 		result.status = EARLY_PMIC_FAILURE;
 		return result;
 	}
-	result.stage = STAGE_ECT_SELECT;
+	result.stage = STAGE_ECT_INIT;
 	result.status = EARLY_COLD_READY;
 	return result;
 }

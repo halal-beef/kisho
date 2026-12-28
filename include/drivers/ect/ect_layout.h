@@ -1,7 +1,5 @@
 #pragma once
 
-#define ECT_BASE 0x1564b000
-#define ECT_TEST_HEAD_BASE 0x02036000
 #define ECT_SIZE 0x00014000
 
 #define ECT_DRAM_DST 0x90000000

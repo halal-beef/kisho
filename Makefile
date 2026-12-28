@@ -110,10 +110,10 @@ $(BUILD)/blobs/acpm_plugins.o: blobs/acpm_plugins.bin
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 
-$(BUILD)/blobs/ect.o: blobs/ect.bin
+$(BUILD)/blobs/ect.o: blobs/ect.bin Makefile
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
-	$(OBJCOPY) --rename-section .data=.ect,alloc,load,readonly,data,contents $@
+	$(OBJCOPY) --rename-section .data=.data.ect,alloc,load,data,contents $@
 
 $(BUILD)/blobs/acpm_debug_core.o: blobs/acpm_debug_core.bin
 	@mkdir -p $(dir $@)

@@ -7,7 +7,7 @@ extern const uint8_t _binary_blobs_acpm_framework_bin_start[];
 extern const uint8_t _binary_blobs_acpm_framework_bin_end[];
 extern const uint8_t _binary_blobs_acpm_plugins_bin_start[];
 extern const uint8_t _binary_blobs_acpm_plugins_bin_end[];
-extern const uint8_t _binary_blobs_ect_bin_start[];
+extern uint8_t _binary_blobs_ect_bin_start[];
 extern const uint8_t _binary_blobs_ect_bin_end[];
 extern const uint8_t _binary_blobs_acpm_debug_core_bin_start[];
 extern const uint8_t _binary_blobs_acpm_debug_core_bin_end[];

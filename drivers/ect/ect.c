@@ -3,9 +3,6 @@
 #include <drivers/ect/ect.h>
 #include <drivers/ect/ect_layout.h>
 #include <arch/mmio.h>
-#include <drivers/pmu/pmu_regs.h>
-#include <arch/smc.h>
-#include <boot/smc_ids.h>
 
 int ect_open_embedded(ect_image_view_t *view)
 {
@@ -14,47 +11,9 @@ int ect_open_embedded(ect_image_view_t *view)
 	if (read_le32(_binary_blobs_ect_bin_start) != ECT_HEADER_PARA || read_le32(_binary_blobs_ect_bin_start + 4) != ECT_HEADER_VERSION)
 		return -1;
 
-	view->image = (const uint8_t *)ECT_BASE;
+	view->image = _binary_blobs_ect_bin_start;
 	view->image_size = (uint32_t)blob_ect_size();
 	view->revision = 0;
-	return 0;
-}
-
-int ect_apply_boot_selection(ect_image_view_t *view, const uint8_t *test_header)
-{
-	smc_result_t second_boot = { 0 };
-	uint32_t selector;
-	uint32_t selected;
-	uint32_t pmu_status;
-	uint64_t smc_status;
-	uint32_t index;
-
-	if (view == 0 || view->image == 0 || view->image_size != ECT_SIZE || test_header == 0)
-		return -1;
-
-	smc_call(SMC_CHECK_SECOND_BOOT, 0, 0, 0, &second_boot);
-	selector = (uint32_t)second_boot.x2;
-	index = (selector & 7) << 2;
-	selected = (selector >> index) & 0xf;
-	if (selected == 4 || selected == 5)
-		return 0;
-
-	pmu_status = readl(PMU_SYSIP_DAT3);
-	if ((pmu_status & 1) != 0) {
-		smc_status = smc_call(SMC_LOAD_PM_TEST_BIN, TEST_BIN_ECT, TEST_BIN_LOAD_HEAD, 0, 0);
-		if (smc_status != 0)
-			return (int)smc_status;
-		smc_status = smc_call(SMC_LOAD_PM_TEST_BIN, TEST_BIN_ECT, TEST_BIN_LOAD_SKIP, 0, 0);
-		return (int)smc_status;
-	}
-
-	smc_call(SMC_LOAD_PM_TEST_BIN, TEST_BIN_ECT, TEST_BIN_LOAD_HEAD, 0, 0);
-	if (read_le32(test_header) == read_le32(view->image) && test_header[4] == view->image[4] && test_header[5] == view->image[5] && test_header[6] == view->image[6]) {
-		setbits_32(PMU_SYSIP_DAT3, 1);
-		smc_call(SMC_LOAD_PM_TEST_BIN, TEST_BIN_ECT, TEST_BIN_LOAD_ALL, 0, 0);
-	} else {
-		smc_call(SMC_LOAD_PM_TEST_BIN, TEST_BIN_ECT, TEST_BIN_LOAD_SKIP, 0, 0);
-	}
 	return 0;
 }
 
@@ -67,7 +26,7 @@ int ect_publish_after_dram_init(const ect_image_view_t *view)
 	if (view == 0 || view->image != _binary_blobs_ect_bin_start || view->image_size != ECT_SIZE)
 		return -1;
 
-	if (ect_materialize_native(view, (uint8_t *)view->image, ECT_BASE, 0) != 0)
+	if (ect_materialize_native(view, _binary_blobs_ect_bin_start, (uintptr_t)view->image, 0) != 0)
 		return -1;
 
 	source = (const uint64_t *)view->image;

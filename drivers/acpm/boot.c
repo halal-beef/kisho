@@ -7,7 +7,6 @@
 #include <drivers/acpm/debug_mailbox.h>
 #include <drivers/acpm/dvfs.h>
 #include <drivers/ect/ect.h>
-#include <drivers/ect/ect_layout.h>
 #include <arch/mmio.h>
 #include <drivers/pmu/pmu.h>
 #include <drivers/pmu/pmu_regs.h>
@@ -81,7 +80,7 @@ int acpm_enable(const ect_image_view_t *ect, int is_evt1)
 	if (acpm_fvmap_finish(&builder, parameter_arena + ACPM_PARAMETER_SIZE, ACPM_TRAILER_SIZE) != 0)
 		return -1;
 
-	if (usb_boot && acpm_apply_usb_mif_limits(ect, (uint8_t *)ECT_BASE) != 0)
+	if (usb_boot && acpm_apply_usb_mif_limits(ect, (uint8_t *)ect->image) != 0)
 		return -1;
 
 	mif_frequency_mhz = builder.mif_max_frequency_mhz;

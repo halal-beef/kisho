@@ -145,7 +145,6 @@ typedef struct {
 } ect_timing_set_t;
 
 int ect_open_embedded(ect_image_view_t *view);
-int ect_apply_boot_selection(ect_image_view_t *view, const uint8_t *test_header);
 int ect_publish_after_dram_init(const ect_image_view_t *view);
 int ect_parse_header(const ect_image_view_t *view, ect_header_t *header);
 int ect_find_section(const ect_image_view_t *view, const char *name, ect_section_t *section);

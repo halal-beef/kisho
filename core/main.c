@@ -6,7 +6,6 @@
 #include <drivers/dmc/dmc.h>
 #include <boot/early.h>
 #include <drivers/ect/ect.h>
-#include <drivers/ect/ect_layout.h>
 #include <drivers/mct/mct.h>
 #include <drivers/pmu/pmu.h>
 #include <drivers/dmc/retention.h>
@@ -40,7 +39,7 @@ void bl2_main(void)
 	if (!blob_validate_all())
 		arch_halt();
 
-	if (ect_open_embedded(&ect) != 0 || ect_apply_boot_selection(&ect, (const uint8_t *)ECT_TEST_HEAD_BASE) != 0)
+	if (ect_open_embedded(&ect) != 0)
 		arch_halt();
 
 	if (ect_parse_header(&ect, &header) != 0 || header.header_count == 0)
