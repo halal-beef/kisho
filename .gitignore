@@ -1,0 +1,7 @@
+/build/
+/Kisho.elf
+/Kisho.bin
+/Kisho.map
+*.o
+*.d
+

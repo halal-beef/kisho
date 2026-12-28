@@ -1,0 +1,27 @@
+#pragma once
+
+void clock_top_init(void);
+void clock_aud_init(void);
+void clock_cmgp_init(void);
+void clock_csis_init(void);
+void clock_dns_init(void);
+void clock_dpu_init(void);
+void clock_dsp_init(void);
+void clock_dsp1_init(void);
+void clock_dsp2_init(void);
+void clock_dnc_init(void);
+void clock_g2d_init(void);
+void clock_ipp_init(void);
+void clock_itp_init(void);
+void clock_mcsc_init(void);
+void clock_mfc0_init(void);
+void clock_npuc_npu_init(void);
+void clock_npu10_npu11_init(void);
+void clock_ssp_init(void);
+void clock_tnr_init(void);
+void clock_vra_init(void);
+void clock_vts_init(void);
+void clock_hsi1_init(void);
+void clock_hsi2_init(void);
+void clock_peric0_init(void);
+void clock_peric1_init(void);

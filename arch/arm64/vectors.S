@@ -1,0 +1,36 @@
+.section .vectors, "ax"
+.align  11
+.global exception_vectors
+.extern arch_exception_unhandled
+exception_vectors:
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
+    .balign 128
+    b arch_exception_unhandled
