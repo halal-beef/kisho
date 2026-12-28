@@ -1,3 +1,4 @@
+#include <core/memory.h>
 #include <drivers/dmc/dmc_phy.h>
 #include <drivers/dmc/dmc_phy_regs.h>
 #include <drivers/dmc/dmc_poll.h>
@@ -217,11 +218,6 @@ int dmc_phy_set_read_training_pattern(uint32_t channel, const uint8_t pattern[2]
 	return 0;
 }
 
-static uint32_t dmc_phy_pattern_word(const uint8_t *pattern)
-{
-	return (uint32_t)pattern[0] | ((uint32_t)pattern[1] << 8) | ((uint32_t)pattern[2] << 16) | ((uint32_t)pattern[3] << 24);
-}
-
 static uint32_t dmc_phy_invert_word(const uint8_t *invert)
 {
 	return (((uint32_t)(invert[1] & 1) << 1) | (invert[0] & 1)) << 14 | (((uint32_t)(invert[3] & 1) << 1) | (invert[2] & 1)) << 12 |
@@ -266,10 +262,10 @@ int dmc_phy_set_write_training_pattern(uint32_t channel, const uint8_t pattern[1
 	if (base == 0)
 		return -1;
 
-	values[0] = dmc_phy_pattern_word(pattern + 0);
-	values[1] = dmc_phy_pattern_word(pattern + 4);
-	values[2] = dmc_phy_pattern_word(pattern + 8);
-	values[3] = dmc_phy_pattern_word(pattern + 12);
+	values[0] = read_le32(pattern + 0);
+	values[1] = read_le32(pattern + 4);
+	values[2] = read_le32(pattern + 8);
+	values[3] = read_le32(pattern + 12);
 	values[4] = dmc_phy_invert_word(invert);
 
 	for (index = 0; index < 20; ++index)

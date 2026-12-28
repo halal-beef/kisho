@@ -1,3 +1,4 @@
+#include <core/memory.h>
 #include <drivers/ect/ect.h>
 
 typedef struct {
@@ -24,12 +25,6 @@ enum ect_native_kind {
 	ECT_NATIVE_TIMING,
 	ECT_NATIVE_BIN
 };
-
-static uint32_t native_get32(const uint8_t *data)
-{
-	return (uint32_t)data[0] | (uint32_t)data[1] << 8 |
-	       (uint32_t)data[2] << 16 | (uint32_t)data[3] << 24;
-}
 
 static void native_put32(ect_native_state_t *state, uint32_t offset, uint32_t value)
 {
@@ -70,7 +65,7 @@ static uint32_t native_integer(ect_native_state_t *state, uint32_t *cursor)
 {
 	uint32_t offset = native_take(state, cursor, 4);
 
-	return state->failed ? 0 : native_get32(state->image + offset);
+	return state->failed ? 0 : read_le32(state->image + offset);
 }
 
 static void native_copy_integer(ect_native_state_t *state, uint32_t *cursor, uint32_t destination)
@@ -84,13 +79,13 @@ static uint32_t native_string(ect_native_state_t *state, uint32_t *cursor)
 {
 	uint32_t length = native_integer(state, cursor);
 
-	return native_take(state, cursor, ((uint64_t)length + 4) & ~((uint64_t)3));
+	return native_take(state, cursor, align_up((uint64_t)length + 1, 4));
 }
 
 static uint32_t native_alloc(ect_native_state_t *state, uint64_t length)
 {
 	uint32_t offset = state->allocated;
-	uint64_t end = ((uint64_t)offset + length + 7) & ~((uint64_t)7);
+	uint64_t end = align_up(offset + length, 8);
 
 	if (state->failed || end > state->capacity) {
 		state->failed = 1;
@@ -266,8 +261,8 @@ static void native_section(ect_native_state_t *state, uint32_t section, enum ect
 
 		if (kind == ECT_NATIVE_NEWTIME) {
 			uint32_t key = native_take(state, &cursor, 8);
-			native_put32(state, record, native_get32(state->image + key));
-			native_put32(state, record + 4, native_get32(state->image + key + 4));
+			native_put32(state, record, read_le32(state->image + key));
+			native_put32(state, record + 4, read_le32(state->image + key + 4));
 		} else if (kind == ECT_NATIVE_TIMING) {
 			uint32_t key = native_integer(state, &cursor);
 			native_put32(state, record, key);
@@ -284,7 +279,7 @@ static void native_section(ect_native_state_t *state, uint32_t section, enum ect
 	for (index = 0; index < count && !state->failed; ++index) {
 		uint32_t record = records + index * stride;
 		uint32_t offset_field = kind == ECT_NATIVE_TIMING ? 0x10 : 8;
-		uint64_t start = (uint64_t)section + native_get32(state->image + record + offset_field);
+		uint64_t start = (uint64_t)section + read_le32(state->image + record + offset_field);
 
 		if (start > state->input_size) {
 			state->failed = 1;

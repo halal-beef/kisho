@@ -1,27 +1,11 @@
 #include <core/blob.h>
+#include <core/memory.h>
 #include <drivers/ect/ect.h>
 #include <drivers/ect/ect_layout.h>
 #include <arch/mmio.h>
 #include <drivers/pmu/pmu_regs.h>
 #include <arch/smc.h>
 #include <boot/smc_ids.h>
-
-static uint32_t read_le32(const uint8_t *address)
-{
-	return (uint32_t)address[0] | ((uint32_t)address[1] << 8) |
-	       ((uint32_t)address[2] << 16) | ((uint32_t)address[3] << 24);
-}
-
-static uint64_t read_le64(const uint8_t *address)
-{
-	return (uint64_t)read_le32(address) |
-	       ((uint64_t)read_le32(address + 4) << 32);
-}
-
-static uint32_t align4(uint32_t value)
-{
-	return (value + 3) & ~3;
-}
 
 int ect_open_embedded(ect_image_view_t *view)
 {
@@ -122,7 +106,7 @@ static int ect_read_directory_entry(const uint8_t *base, uint32_t size, uint32_t
 
 	*name = base + *cursor;
 	*name_length = length;
-	*cursor += align4(length + 1);
+	*cursor += align_up(length + 1, 4);
 
 	if (*cursor > size || size - *cursor < 4)
 		return -1;
@@ -379,7 +363,7 @@ int ect_open_dvfs_domain(const ect_table_block_t *block, const ect_table_entry_t
 			if (string_length > entry->size - cursor)
 				return -1;
 
-			cursor += align4(string_length);
+			cursor += align_up(string_length, 4);
 		}
 	} else {
 		return -1;
@@ -516,7 +500,7 @@ static int ect_voltage_table_extent(const ect_voltage_domain_view_t *domain, con
 
 		*compact_values = cursor + offset;
 		offset += (uint32_t)values_count;
-		offset = align4(offset);
+		offset = align_up(offset, 4);
 	} else {
 		values_count *= 4;
 		if ((uint64_t)offset + values_count > domain->size - table_offset)
