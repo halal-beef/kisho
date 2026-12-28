@@ -24,7 +24,7 @@ make -j$(nproc --all)
 
 ## How to use
 
-- Sign yourself and flash (untested)
+- Sign yourself and flash
 - Combine with [secure boot off payload](https://github.com/halal-beef/exynos990-payloads/tree/secureboot-off-boot) and USB boot.
 
 ## TODO
