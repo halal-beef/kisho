@@ -22,26 +22,26 @@ SECTIONS
 
     .rodata : ALIGN(16) {
         *(.rodata .rodata.*)
+    }
+
+    .data : ALIGN(16) {
         *(.data .data.*)
     }
 
     .bss (NOLOAD) : ALIGN(16) {
         __bss_start = .;
         *(.bss .bss.* COMMON)
+        . = ALIGN(16);
         __bss_end = .;
     }
 
-    .stack 0x15643000 (NOLOAD) : ALIGN(16) {
+    .stack (NOLOAD) : ALIGN(16) {
         __stack_bottom = .;
         . += 0x8000;
         __stack_top = .;
     }
 
-    .ect 0x1564b000 : ALIGN(16) {
-        KEEP(build/blobs/ect.o(.ect))
-    }
-
-    .acpm_debug_core 0x1565f000 : ALIGN(16) {
+    .acpm_debug_core : ALIGN(16) {
         KEEP(build/blobs/acpm_debug_core.o(.acpm_debug_core))
     }
 
