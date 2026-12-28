@@ -1,6 +1,6 @@
 # Kisho (起床)
 
-Open source BL2 reimplimentation for Exynos990 (Exynos9830/S5E9830).
+Open source BL2 reimplementation for Exynos990 (Exynos9830/S5E9830).
 
 ## Overview
 
@@ -29,7 +29,7 @@ make -j$(nproc --all)
 
 ## TODO
 
-- [ ] Clean up remaining code
+- [ ] Clean up remaining code, mostly done, mostly formatting stuff left.
 - [ ] Figure out remaining unknowns (?)
 
 ## Credits
