@@ -3,15 +3,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define ASV_TABLE_BASE 0x10009000
-#define ASV_GROUP0 (ASV_TABLE_BASE + 0x00)
-#define ASV_GROUP1 (ASV_TABLE_BASE + 0x04)
-#define ASV_GROUP2 (ASV_TABLE_BASE + 0x08)
-#define ASV_TABLE_VERSION (ASV_TABLE_BASE + 0x0c)
-#define ASV_VMIN(i) (ASV_TABLE_BASE + 0x10 + (i) * 4)
-#define ASV_VOLTAGE(i) (ASV_TABLE_BASE + 0x20 + (i) * 4)
+#define ASV_TABLE_BASE    		 0x10009000
 
-#define ASV_FUSED_VMIN_WORDS 4
+#define ASV_GROUP0 	      		 (ASV_TABLE_BASE + 0x00)
+#define ASV_GROUP1 	      		 (ASV_TABLE_BASE + 0x04)
+#define ASV_GROUP2 	      		 (ASV_TABLE_BASE + 0x08)
+
+#define ASV_TABLE_VERSION 		 (ASV_TABLE_BASE + 0x0c)
+#define ASV_VMIN(i)       		 (ASV_TABLE_BASE + 0x10 + (i) * 4)
+#define ASV_VOLTAGE(i)    		 (ASV_TABLE_BASE + 0x20 + (i) * 4)
+
+#define ASV_FUSED_VMIN_WORDS     4
 #define ASV_PACKED_VOLTAGE_WORDS 8
 
 typedef struct {

@@ -21,7 +21,7 @@ void dmc_training_cache_erase_header(void)
 int dmc_training_cache_needs_update(uint32_t training_frequency_mhz)
 {
 	volatile uint8_t *cache = (void *)DMC_TRAINING_CACHE_BASE;
-	volatile uint32_t *metadata = (void *)DMC_TRAINING_METADATA;
+	volatile uint32_t *metadata = (void *)DMC_TRAINING_METADATA_BASE;
 	volatile uint8_t *context = (void *)DMC_CONTEXT_BASE;
 	uint32_t required = 0;
 	uint32_t lot_id;
@@ -76,8 +76,8 @@ int dmc_check_training_cache(volatile uint8_t *cache, uint32_t cache_size, volat
 void dmc_check_training_data(void)
 {
 	volatile uint8_t *cache = (volatile uint8_t *)DMC_TRAINING_CACHE_BASE;
-	volatile uint32_t *expected_checksum = (volatile uint32_t *)DMC_TRAINING_CHECKSUM;
-	volatile uint64_t *metadata_words = (volatile uint64_t *)DMC_TRAINING_METADATA;
+	volatile uint32_t *expected_checksum = (volatile uint32_t *)DMC_TRAINING_CHECKSUM_BASE;
+	volatile uint64_t *metadata_words = (volatile uint64_t *)DMC_TRAINING_METADATA_BASE;
 
 	dmc_check_training_cache(cache, DMC_TRAINING_CACHE_SIZE, expected_checksum, metadata_words);
 }

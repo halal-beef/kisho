@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 #define DMC_TIMING_MODULE_OFFSET 0x1a0
-#define DMC_TIMING_ARENA_SIZE 0x1c00
+#define DMC_TIMING_ARENA_SIZE    0x1c00
 
 typedef struct {
 	uint32_t key;

@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #define DMC_ECT_NEWTIME_RECORD_KEY ECT_NEWTIME_LINKER_KEY
-#define DMC_ECT_LINK_KEY ((uint64_t)0xcafe)
+#define DMC_ECT_LINK_KEY 		   ((uint64_t)0xcafe)
 
 typedef enum {
 	DMC_ECT_MODULE_MC_REFRESH = 0,

@@ -3,8 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DMC_MAX_MIF_LEVEL 0
-#define DMC_BOOT_MIF_LEVEL 0
+#define DMC_MAX_MIF_LEVEL  	   0
+#define DMC_BOOT_MIF_LEVEL 	   0
 #define DMC_BOOT_FREQUENCY_MHZ 50
 
 typedef enum {

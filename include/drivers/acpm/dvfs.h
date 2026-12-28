@@ -5,18 +5,19 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DVFS_MAX_LEVELS 64
+#define DVFS_MAX_LEVELS     64
 #define MIF_DVFS_MAX_LEVELS DVFS_MAX_LEVELS
-#define DVFS_UNSET 0xffffffff
+#define DVFS_UNSET          0xffffffff
 
-#define FVMAP_DOMAIN_COUNT 16
-#define FVMAP_HEADER_BYTES 24
-#define FVMAP_PREFIX_SIZE (FVMAP_DOMAIN_COUNT * FVMAP_HEADER_BYTES)
-#define FVMAP_MAX_BYTES 0x10000
-#define APM_SFR_ALIAS 0x90000000
+#define FVMAP_DOMAIN_COUNT  16
+#define FVMAP_HEADER_BYTES  24
+#define FVMAP_PREFIX_SIZE   (FVMAP_DOMAIN_COUNT * FVMAP_HEADER_BYTES)
+#define FVMAP_MAX_BYTES     0x10000
+#define APM_SFR_ALIAS       0x90000000
+
 #define FVMAP_UNAVAILABLE (-2)
 
-/* Member indices in the Exynos9830 MIF frequency table. */
+/* Member indices */
 #define DVFS_MIF_MUX_CLKCMU_CORE_BUS 2
 #define DVFS_MIF_DIV_CLKCMU_CORE_BUS 4
 

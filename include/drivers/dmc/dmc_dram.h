@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DMC_DRAM_BASE 0x80000000
-#define DMC_DRAM_MARKER 0x00abcdef
+#define DMC_DRAM_BASE 		   0x80000000
+#define DMC_DRAM_MARKER 	   0x00abcdef
 #define DMC_DRAM_MARKER_OFFSET 0x00000000
 
 typedef enum {

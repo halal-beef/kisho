@@ -110,8 +110,8 @@ int dmc_training_save_result(const dmc_training_config_t *config)
 		if (dmc_training_store_data(config, names[channel], (const void *)(DMC_PHY_TRAINING_BASE + channel * DMC_PHY_TRAINING_SIZE), DMC_PHY_TRAINING_SIZE) != 0)
 			return -1;
 
-	writel(0xac8338a9, DMC_TRAINING_METADATA);
-	writel(dmc_training_checksum((const volatile void *)DMC_TRAINING_CACHE_BASE, DMC_TRAINING_CACHE_SIZE), DMC_TRAINING_CHECKSUM);
+	writel(0xac8338a9, DMC_TRAINING_METADATA_BASE);
+	writel(dmc_training_checksum((const volatile void *)DMC_TRAINING_CACHE_BASE, DMC_TRAINING_CACHE_SIZE), DMC_TRAINING_CHECKSUM_BASE);
 
 	return 0;
 }
