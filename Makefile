@@ -4,13 +4,22 @@ LD := $(CROSS_COMPILE)ld
 OBJCOPY := $(CROSS_COMPILE)objcopy
 PYTHON ?= python3
 
+BUILD_TYPE ?= DEBUG
+LTOFLAGS :=
+ifeq ($(BUILD_TYPE),RELEASE)
+LTOFLAGS := -flto=auto
+else ifneq ($(BUILD_TYPE),DEBUG)
+$(error BUILD_TYPE must be DEBUG or RELEASE)
+endif
+
 BUILD := build
+BUILD_CONFIG := $(BUILD)/.config-$(BUILD_TYPE)
 CPPFLAGS := -Iinclude
 CFLAGS := -march=armv8-a -mgeneral-regs-only -mstrict-align -Os -g -ffreestanding -fno-builtin \
           -fno-stack-protector -fno-pic -fno-plt -fno-common -Wall -Wextra \
-          -Werror -MMD -MP -ffunction-sections -fdata-sections -fstack-usage
+          -Werror -MMD -MP -ffunction-sections -fdata-sections -fstack-usage $(LTOFLAGS)
 ASFLAGS := -march=armv8-a -g -ffreestanding
-LDFLAGS := -nostdlib -static -Wl,--build-id=none -Wl,-Map,Kisho.map \
+LDFLAGS := -dumpdir $(BUILD)/ -nostdlib -static -Wl,--build-id=none -Wl,-Map,Kisho.map \
            -Wl,-T,linker/linker.lds -Wl,--gc-sections
 
 PAYLOAD_SIZE_LIMIT := 441856
@@ -64,61 +73,70 @@ Kisho.elf: $(OBJECTS) linker/linker.lds
 Kisho.bin: Kisho.elf
 	$(OBJCOPY) -O binary $< $@
 
-$(BUILD)/%.o: %.c Makefile
+$(BUILD)/%.o: %.c Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
-$(BUILD)/drivers/acpm/cpupll.o: drivers/acpm/cpupll.c Makefile
+$(BUILD)/core/memory.o: core/memory.c Makefile $(BUILD_CONFIG)
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(filter-out -flto%,$(CFLAGS)) -c -o $@ $<
+
+$(BUILD)/drivers/acpm/cpupll.o: drivers/acpm/cpupll.c Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(filter-out -mgeneral-regs-only -mstrict-align,$(CFLAGS)) -c -o $@ $<
 
-$(BUILD)/drivers/dmc/postset.o: drivers/dmc/postset.c Makefile
+$(BUILD)/drivers/dmc/postset.o: drivers/dmc/postset.c Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(filter-out -mgeneral-regs-only -mstrict-align,$(CFLAGS)) -c -o $@ $<
 
-$(BUILD)/%.o: %.S
+$(BUILD)/%.o: %.S Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c -o $@ $<
 
-$(BUILD)/sg/chipid.o: drivers/chipid/chipid.c Makefile
+$(BUILD)/sg/chipid.o: drivers/chipid/chipid.c Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DSG_BUILD -c -o $@ $<
 
-$(BUILD)/sg/main.o: boot/sg/main.c Makefile
+$(BUILD)/sg/main.o: boot/sg/main.c Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
-$(BUILD)/sg/start.o: boot/sg/start.S
+$(BUILD)/sg/start.o: boot/sg/start.S Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c -o $@ $<
 
 $(BUILD)/sg/sg.elf: $(BUILD)/sg/start.o $(BUILD)/sg/main.o $(BUILD)/sg/chipid.o $(BUILD)/drivers/clock/clock.o $(BUILD)/drivers/clock/sequence.o $(BUILD)/arch/arm64/vectors.o linker/sg.lds
-	$(CC) -nostdlib -static -Wl,--build-id=none,--gc-sections,-T,linker/sg.lds -Wl,-Map,$(BUILD)/sg/sg.map -o $@ $(filter %.o,$^)
+	$(CC) $(LTOFLAGS) -nostdlib -static -Wl,--build-id=none,--gc-sections,-T,linker/sg.lds -Wl,-Map,$(BUILD)/sg/sg.map -o $@ $(filter %.o,$^)
 
 $(BUILD)/sg/sg.bin: $(BUILD)/sg/sg.elf
 	$(OBJCOPY) -O binary $< $@
 
-$(BUILD)/boot/sg/image.o: boot/sg/image.S $(BUILD)/sg/sg.bin
+$(BUILD)/boot/sg/image.o: boot/sg/image.S $(BUILD)/sg/sg.bin Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -c -o $@ $<
 
-$(BUILD)/blobs/acpm_framework.o: blobs/acpm_framework.bin
+$(BUILD)/blobs/acpm_framework.o: blobs/acpm_framework.bin Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 
-$(BUILD)/blobs/acpm_plugins.o: blobs/acpm_plugins.bin
+$(BUILD)/blobs/acpm_plugins.o: blobs/acpm_plugins.bin Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 
-$(BUILD)/blobs/ect.o: blobs/ect.bin Makefile
+$(BUILD)/blobs/ect.o: blobs/ect.bin Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 	$(OBJCOPY) --rename-section .data=.data.ect,alloc,load,data,contents $@
 
-$(BUILD)/blobs/acpm_debug_core.o: blobs/acpm_debug_core.bin
+$(BUILD)/blobs/acpm_debug_core.o: blobs/acpm_debug_core.bin Makefile $(BUILD_CONFIG)
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 	$(OBJCOPY) --rename-section .data=.acpm_debug_core,alloc,load,readonly,data,contents $@
+
+$(BUILD_CONFIG):
+	@mkdir -p $(BUILD)
+	@rm -f $(BUILD)/.config-DEBUG $(BUILD)/.config-RELEASE
+	@touch $@
 
 clean:
 	rm -rf $(BUILD) Kisho.elf Kisho.bin Kisho.map
